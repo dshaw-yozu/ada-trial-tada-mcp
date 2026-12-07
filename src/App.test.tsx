@@ -27,7 +27,7 @@ test("AC-1: a task with a due date and tags is listed with them", () => {
   render(<App />);
 
   fill(/^Title/, "Pay rent");
-  fill("Due date", "2026-12-31");
+  fill(/^Due date/, "2026-12-31");
   fill(/Tags/, "home, money");
   fireEvent.click(screen.getByRole("button", { name: "Add task" }));
 
@@ -42,7 +42,7 @@ test("AC-1: the form's controls are labelled and the add button is a submit butt
   render(<App />);
 
   expect((screen.getByRole("button", { name: "Add task" }) as HTMLButtonElement).type).toBe("submit");
-  expect((screen.getByLabelText("Due date") as HTMLInputElement).type).toBe("date");
+  expect((screen.getByLabelText(/^Due date/) as HTMLInputElement).type).toBe("text");
 });
 
 test("AC-2: a task with no title is not added", () => {

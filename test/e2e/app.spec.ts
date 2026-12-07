@@ -13,7 +13,7 @@ test("the app opens on its heading", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Ta-Da Task List" })).toBeVisible();
 });
 
-test("AC-1: tasks are added by keyboard alone and listed", async ({ page, browserName }) => {
+test("AC-1: tasks are added by keyboard alone and listed", async ({ page }) => {
   await page.goto("/");
   const tasks = page.getByRole("list", { name: "Tasks" });
 
@@ -25,13 +25,8 @@ test("AC-1: tasks are added by keyboard alone and listed", async ({ page, browse
   await page.getByLabel(/^Title/).focus();
   await page.keyboard.type("Pay rent");
   await page.keyboard.press("Tab");
-  if (browserName === "webkit") {
-    // Playwright's WebKit build does not take typed digits in a date field's segments.
-    await page.getByLabel("Due date").fill("2026-12-31");
-  } else {
-    await page.keyboard.type("12312026");
-  }
-  // A date input has several stops in each browser, so tab on until the tags field has focus.
+  await page.keyboard.type("2026-12-31");
+  // The due date is a plain text field, so one Tab reaches the tags field in every browser.
   const tagsField = page.getByLabel(/Tags/);
   for (let i = 0; i < 6 && !(await tagsField.evaluate((el) => el === document.activeElement)); i++) {
     await page.keyboard.press("Tab");

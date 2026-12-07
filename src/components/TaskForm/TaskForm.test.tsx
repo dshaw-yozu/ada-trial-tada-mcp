@@ -7,13 +7,13 @@ test("AC-1: submitting passes the title, due date and parsed tags to onAdd and c
   render(<TaskForm onAdd={onAdd} />);
 
   fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "Pay rent" } });
-  fireEvent.change(screen.getByLabelText("Due date"), { target: { value: "2026-12-31" } });
+  fireEvent.change(screen.getByLabelText(/^Due date/), { target: { value: "2026-12-31" } });
   fireEvent.change(screen.getByLabelText(/Tags/), { target: { value: "home, money" } });
   fireEvent.click(screen.getByRole("button", { name: "Add task" }));
 
   expect(onAdd).toHaveBeenCalledWith({ title: "Pay rent", dueDate: "2026-12-31", tags: ["home", "money"] });
   expect((screen.getByLabelText(/^Title/) as HTMLInputElement).value).toBe("");
-  expect((screen.getByLabelText("Due date") as HTMLInputElement).value).toBe("");
+  expect((screen.getByLabelText(/^Due date/) as HTMLInputElement).value).toBe("");
   expect((screen.getByLabelText(/Tags/) as HTMLInputElement).value).toBe("");
 });
 
@@ -64,4 +64,31 @@ test("AC-2: the title's invalid state and alert clear as soon as a non-blank tit
   expect(title.getAttribute("aria-invalid")).toBe("false");
   expect(title.getAttribute("aria-describedby")).toBeNull();
   expect(screen.getByRole("alert").textContent).toBe("");
+});
+
+test("AC-1: the due date is a text field that takes a date typed as YYYY-MM-DD", () => {
+  render(<TaskForm onAdd={() => true} />);
+  const due = screen.getByLabelText(/^Due date/) as HTMLInputElement;
+
+  expect(due.type).toBe("text");
+  expect(due.getAttribute("placeholder")).toBe("YYYY-MM-DD");
+});
+
+test("AC-1: a due date that is not a real date is refused with an alert tied to the field", () => {
+  const onAdd = vi.fn(() => true);
+  render(<TaskForm onAdd={onAdd} />);
+  const due = screen.getByLabelText(/^Due date/) as HTMLInputElement;
+
+  fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "Pay rent" } });
+  fireEvent.change(due, { target: { value: "2027-02-30" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add task" }));
+
+  expect(onAdd).not.toHaveBeenCalled();
+  expect(due.getAttribute("aria-invalid")).toBe("true");
+  expect(due.getAttribute("aria-describedby")).toBe("task-due-error");
+  expect(document.activeElement).toBe(due);
+
+  fireEvent.change(due, { target: { value: "2027-03-14" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add task" }));
+  expect(onAdd).toHaveBeenCalledWith({ title: "Pay rent", dueDate: "2027-03-14", tags: [] });
 });
