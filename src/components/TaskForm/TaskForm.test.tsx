@@ -6,20 +6,20 @@ test("AC-1: submitting passes the title, due date and parsed tags to onAdd and c
   const onAdd = vi.fn(() => true);
   render(<TaskForm onAdd={onAdd} />);
 
-  fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Pay rent" } });
+  fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "Pay rent" } });
   fireEvent.change(screen.getByLabelText("Due date"), { target: { value: "2026-12-31" } });
   fireEvent.change(screen.getByLabelText(/Tags/), { target: { value: "home, money" } });
   fireEvent.click(screen.getByRole("button", { name: "Add task" }));
 
   expect(onAdd).toHaveBeenCalledWith({ title: "Pay rent", dueDate: "2026-12-31", tags: ["home", "money"] });
-  expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("");
+  expect((screen.getByLabelText(/^Title/) as HTMLInputElement).value).toBe("");
   expect((screen.getByLabelText("Due date") as HTMLInputElement).value).toBe("");
   expect((screen.getByLabelText(/Tags/) as HTMLInputElement).value).toBe("");
 });
 
 test("AC-2: when onAdd refuses the task, an alert tied to the title shows and focus returns to it", () => {
   render(<TaskForm onAdd={() => false} />);
-  const title = screen.getByLabelText("Title") as HTMLInputElement;
+  const title = screen.getByLabelText(/^Title/) as HTMLInputElement;
 
   fireEvent.click(screen.getByRole("button", { name: "Add task" }));
 
@@ -35,8 +35,33 @@ test("AC-2: the alert clears once a task is added", () => {
   render(<TaskForm onAdd={onAdd} />);
 
   fireEvent.click(screen.getByRole("button", { name: "Add task" }));
-  fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Buy milk" } });
+  fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "Buy milk" } });
   fireEvent.click(screen.getByRole("button", { name: "Add task" }));
 
+  expect(screen.getByRole("alert").textContent).toBe("");
+});
+
+test("AC-2: the title is marked required before submit, and the label says so", () => {
+  render(<TaskForm onAdd={() => true} />);
+  const title = screen.getByLabelText(/^Title/) as HTMLInputElement;
+
+  expect(title.required).toBe(true);
+  expect(title.getAttribute("aria-required")).toBe("true");
+  expect(screen.getByText(/required/i).closest("label")).toBe(title.labels?.[0]);
+});
+
+test("AC-2: the title's invalid state and alert clear as soon as a non-blank title is typed", () => {
+  render(<TaskForm onAdd={() => false} />);
+  const title = screen.getByLabelText(/^Title/) as HTMLInputElement;
+
+  fireEvent.click(screen.getByRole("button", { name: "Add task" }));
+  expect(title.getAttribute("aria-invalid")).toBe("true");
+
+  fireEvent.change(title, { target: { value: "   " } });
+  expect(title.getAttribute("aria-invalid")).toBe("true");
+
+  fireEvent.change(title, { target: { value: "B" } });
+  expect(title.getAttribute("aria-invalid")).toBe("false");
+  expect(title.getAttribute("aria-describedby")).toBeNull();
   expect(screen.getByRole("alert").textContent).toBe("");
 });

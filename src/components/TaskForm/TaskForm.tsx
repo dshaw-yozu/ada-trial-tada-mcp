@@ -23,14 +23,19 @@ export function TaskForm({ onAdd }: { onAdd: (task: NewTask) => boolean }) {
   }
 
   return (
-    <form aria-label="Add a task" onSubmit={submit}>
+    <form aria-label="Add a task" onSubmit={submit} noValidate>
       <div>
-        <label htmlFor="task-title">Title</label>
+        <label htmlFor="task-title">Title (required)</label>
         <input
           id="task-title"
           ref={titleInput}
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            if (e.target.value.trim() !== "") setError("");
+          }}
+          required
+          aria-required="true"
           aria-invalid={error !== ""}
           aria-describedby={error ? "task-title-error" : undefined}
         />

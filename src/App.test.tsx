@@ -15,18 +15,18 @@ test("the app shows its name as the page's heading", () => {
 test("AC-1: a task with a title alone is added with the form's submit and listed", () => {
   render(<App />);
 
-  fill("Title", "Buy milk");
+  fill(/^Title/, "Buy milk");
   fireEvent.submit(screen.getByRole("form", { name: "Add a task" }));
 
   const list = screen.getByRole("list", { name: "Tasks" });
   expect(within(list).getByText("Buy milk")).toBeDefined();
-  expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("");
+  expect((screen.getByLabelText(/^Title/) as HTMLInputElement).value).toBe("");
 });
 
 test("AC-1: a task with a due date and tags is listed with them", () => {
   render(<App />);
 
-  fill("Title", "Pay rent");
+  fill(/^Title/, "Pay rent");
   fill("Due date", "2026-12-31");
   fill(/Tags/, "home, money");
   fireEvent.click(screen.getByRole("button", { name: "Add task" }));
@@ -49,7 +49,7 @@ test("AC-2: a task with no title is not added", () => {
   render(<App />);
 
   fireEvent.click(screen.getByRole("button", { name: "Add task" }));
-  fill("Title", "   ");
+  fill(/^Title/, "   ");
   fireEvent.click(screen.getByRole("button", { name: "Add task" }));
 
   expect(screen.queryAllByRole("listitem")).toHaveLength(0);
@@ -60,7 +60,7 @@ test("AC-3: adding and listing a task makes no network request", () => {
   const fetchSpy = vi.spyOn(globalThis, "fetch");
   render(<App />);
 
-  fill("Title", "Offline");
+  fill(/^Title/, "Offline");
   fireEvent.click(screen.getByRole("button", { name: "Add task" }));
 
   expect(screen.getByText("Offline")).toBeDefined();
@@ -69,7 +69,7 @@ test("AC-3: adding and listing a task makes no network request", () => {
 
 test("AC-2: the user is told why, in an alert tied to the title field, and focus returns to it", () => {
   render(<App />);
-  const title = screen.getByLabelText("Title") as HTMLInputElement;
+  const title = screen.getByLabelText(/^Title/) as HTMLInputElement;
   const add = screen.getByRole("button", { name: "Add task" });
 
   add.focus();
