@@ -13,11 +13,13 @@ test("the app opens on its heading", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Ta-Da Task List" })).toBeVisible();
 });
 
-test("AC-1: tasks are added by keyboard alone and listed", { tag: "@D-1" }, async ({ page, browserName }) => {
+test("AC-1: tasks are added by keyboard alone and listed", { tag: "@D-1" }, async ({ page }) => {
   await page.goto("/");
   const tasks = page.getByRole("list", { name: "Tasks" });
 
-  await page.getByLabel(/^Title/).focus();
+  // From page load, with no pointer: the title field is the first stop.
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel(/^Title/)).toBeFocused();
   await page.keyboard.type("Buy milk");
   await page.keyboard.press("Enter");
   await expect(tasks.getByText("Buy milk")).toBeVisible();
@@ -25,18 +27,12 @@ test("AC-1: tasks are added by keyboard alone and listed", { tag: "@D-1" }, asyn
   await page.getByLabel(/^Title/).focus();
   await page.keyboard.type("Pay rent");
   await page.keyboard.press("Tab");
-  if (browserName === "webkit") {
-    // Playwright's WebKit build does not take typed digits in a date field's segments.
-    await page.getByLabel("Due date").fill("2026-12-31");
-  } else {
-    await page.keyboard.type("12312026");
-  }
-  // A date input has several stops in each browser, so tab on until the tags field has focus.
-  const tagsField = page.getByLabel(/Tags/);
-  for (let i = 0; i < 6 && !(await tagsField.evaluate((el) => el === document.activeElement)); i++) {
-    await page.keyboard.press("Tab");
-  }
-  await expect(tagsField).toBeFocused();
+  // The due date is a text field labelled Due date (YYYY-MM-DD), so the date is typed in that form.
+  await expect(page.getByLabel(/^Due date/)).toBeFocused();
+  await page.keyboard.type("2026-12-31");
+  // The due date is one stop, so one Tab reaches the tags field.
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel(/^Tags/)).toBeFocused();
   await page.keyboard.type("home, money");
   await page.keyboard.press("Enter");
 

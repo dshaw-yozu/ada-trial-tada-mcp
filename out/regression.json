@@ -1,62 +1,55 @@
 {
   "schema": "ada.regression.v1",
   "decision": "add",
-  "reason": "Build's 6 D-1 end-to-end tests in test/e2e/app.spec.ts cover the key behaviour. They now carry @D-1; no new file is needed.",
+  "reason": "Build's D-1 tests in test/e2e/app.spec.ts already cover the key behaviour, so no new file. One test is updated: the due date is now a text field.",
   "tests": [
     {
       "path": "test/e2e/app.spec.ts",
       "title": "AC-1: tasks are added by keyboard alone and listed",
-      "change": "extended",
+      "change": "updated",
       "tags": ["@D-1"],
-      "reason": "Adding a task by keyboard, with due date and tags, is the core flow. Tagged @D-1."
+      "reason": "The due date is now a YYYY-MM-DD text field, so the test types 2026-12-31 and tabs once to tags. It failed twice before."
     },
     {
       "path": "test/e2e/app.spec.ts",
       "title": "AC-1: tasks can be added with the network off",
-      "change": "extended",
+      "change": "kept",
       "tags": ["@D-1"],
-      "reason": "Offline use is a stated requirement. Tagged @D-1."
+      "reason": "Offline add is a stated requirement. It passes unchanged."
     },
     {
       "path": "test/e2e/app.spec.ts",
       "title": "AC-1: the app opens and adds a task with the network already off",
-      "change": "extended",
+      "change": "kept",
       "tags": ["@D-1"],
-      "reason": "Proves the app loads from cached files and adds a task offline. Tagged @D-1."
+      "reason": "Proves the app loads and adds a task with the network already off. It passes unchanged."
     },
     {
       "path": "test/e2e/app.spec.ts",
       "title": "AC-2: the title is marked required before submit",
-      "change": "extended",
+      "change": "kept",
       "tags": ["@D-1"],
-      "reason": "Cheap check that the title field is marked required. Tagged @D-1."
+      "reason": "Cheap check that the title is marked required. It passes unchanged."
     },
     {
       "path": "test/e2e/app.spec.ts",
       "title": "AC-2: a task with no title is not added",
-      "change": "extended",
+      "change": "kept",
       "tags": ["@D-1"],
-      "reason": "A blank title adds no task and shows an alert. Tagged @D-1."
+      "reason": "An empty title adds no task and shows an alert. It passes unchanged."
     },
     {
       "path": "test/e2e/app.spec.ts",
       "title": "AC-3: adding and listing a task makes no request to the internet",
-      "change": "extended",
-      "tags": ["@D-1"],
-      "reason": "The app must stay offline-safe: 0 external requests while adding. Tagged @D-1."
-    },
-    {
-      "path": "test/e2e/app.spec.ts",
-      "title": "the app opens on its heading",
       "change": "kept",
-      "tags": [],
-      "reason": "Existing smoke test; the change keeps the title and heading, so it needs no edit."
+      "tags": ["@D-1"],
+      "reason": "Checks 0 external requests while adding and listing. It passes unchanged."
     }
   ],
   "blast_radius": [
     {
       "path": "test/e2e/app.spec.ts",
-      "reason": "The project's only end-to-end file; it holds every test the change touches."
+      "reason": "The project's only end-to-end file. It holds every test the change touches, and its smoke test."
     }
   ]
 }
