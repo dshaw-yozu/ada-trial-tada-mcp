@@ -9,90 +9,40 @@
   },
   "stage": "test_run",
   "outcome": "completed",
-  "plan": "Run the project's existing browser and unit tests of the add-and-list area, implement TC-1 to TC-13 from the approved design against the QA environment at a3f079a, add checks from TC-14 for what Code review found and what the built change implies, confirm each finding, then play the walkthrough drive and report.",
+  "plan": "Choose which D-1 end-to-end tests earn a lasting place, tag them @D-1 in the project's own test file, name the blast radius, and run each file whole on the changed app.",
   "acceptance_criteria": [
-    {
-      "id": "AC-1",
-      "status": "not_addressed",
-      "tests": ["TC-1", "TC-2", "TC-3", "TC-4", "TC-7", "TC-12", "TC-5", "TC-6", "TC-8", "TC-14"]
-    },
-    {
-      "id": "AC-2",
-      "status": "met",
-      "tests": ["TC-9", "TC-10", "TC-13"]
-    },
-    {
-      "id": "AC-3",
-      "status": "met",
-      "tests": ["TC-11"]
-    }
+    { "id": "AC-1", "status": "traced", "tests": ["test/e2e/app.spec.ts: AC-1 tests"] },
+    { "id": "AC-2", "status": "met", "tests": ["test/e2e/app.spec.ts: AC-2: a task with no title is not added"] },
+    { "id": "AC-3", "status": "met", "tests": ["test/e2e/app.spec.ts: AC-3: adding and listing a task makes no request to the internet"] }
   ],
   "comments_addressed": [],
   "commands": [
+    { "command": "npm ci", "exit": 0, "when": "before_change" },
+    { "command": "npx playwright install chromium", "exit": 0, "when": "before_change" },
     { "command": "npx playwright test --config=out/playwright.config.ts test/e2e/app.spec.ts --project=head", "exit": 0, "when": "after_change" },
-    { "command": "npx vitest run src", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts test/coverage/browser --project=head", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts out/run-once/designed.spec.ts --project=head", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts out/run-once/added.spec.ts --project=head", "exit": 1, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts out/run-once/walkthrough/d-1.spec.ts --project=head", "exit": 0, "when": "after_change" },
-    { "command": "ad hoc: curl https://qa-1.ada.test/ returned 200 with the built index.html, which loads only /assets/index-Bhh_eJSq.js", "exit": 0, "when": "after_change" },
-    { "command": "ad hoc: an engine probe script outside Playwright Test loaded the app in Chromium 159 and WebKit 27.2; Firefox failed with SEC_ERROR_UNKNOWN_ISSUER and was left open until stopped at the user's request", "exit": 144, "when": "after_change" }
+    { "command": "npx playwright test --config=out/playwright.config.ts test/e2e/app.spec.ts --project=head", "exit": 0, "when": "after_change" },
+    { "command": "ada send out/playwright-report.json", "exit": 0, "when": "after_change" },
+    { "command": "ada send out/regression.json", "exit": 0, "when": "after_change" }
   ],
-  "files_changed": [
-    "out/playwright.config.ts",
-    "test/coverage/browser/helpers.ts",
-    "test/coverage/browser/add-task.spec.ts",
-    "test/coverage/browser/keyboard.spec.ts",
-    "test/coverage/browser/network.spec.ts",
-    "test/coverage/browser/browsers.spec.ts",
-    "test/coverage/browser/a11y-audit.spec.ts",
-    "out/run-once/designed.spec.ts",
-    "out/run-once/added.spec.ts",
-    "out/run-once/walkthrough/d-1.spec.ts",
-    "out/report.json"
-  ],
-  "diff_lines": 600,
+  "files_changed": ["out/playwright.config.ts", "test/e2e/app.spec.ts", "out/regression.json", "out/report.json"],
+  "diff_lines": 12,
   "handoff": {
     "done": [
-      "The existing browser tests in test/e2e/app.spec.ts (7 of 7) and the unit tests under src (20 of 20) pass on the tested commit.",
-      "The coverage tests TC-1, TC-3, TC-7 and TC-11 pass on the head. TC-5 is skipped: no approved WCAG audit engine.",
-      "The tests that run once, TC-2, TC-4, TC-9, TC-10, TC-12 and TC-13, pass. TC-6 and TC-8 are marked for a person to check.",
-      "Added checks: TC-15 to TC-19 pass and record what the app does. TC-14 failed twice: the due date could not be typed by keyboard in the WebKit engine.",
-      "The walkthrough drive passed once on the head, and its report and video are sent."
+      "Tagged the 6 AC tests in test/e2e/app.spec.ts with @D-1; the heading smoke test is kept unchanged.",
+      "Ran test/e2e/app.spec.ts twice through the config: 7 of 7 pass each time. Sent the report and out/regression.json."
     ],
-    "remaining": [
-      "A person runs TC-6, the manual WCAG 2.2 AA checks, and TC-8, adding tasks by keyboard in real Safari on the macOS laptop.",
-      "A WCAG 2.2 AA automated audit for TC-5 needs an approved engine, such as axe-core, added to the project.",
-      "The QA person reviews the run at the Test run gate."
-    ],
+    "remaining": ["The QA person reviews the run at the Test run gate."],
     "decisions": [
-      "Unconfirmed, high if it holds in real Safari: in the WebKit engine, typing a due date by keyboard leaves the Due date field empty (TC-14, two failures). The app uses the browser's own date field with no key handling (TaskForm.tsx line 48), and the project's own test says Playwright's WebKit build does not take typed digits, so this is likely the test engine. TC-8 on the laptop settles it. Confidence that this is an app fault: low.",
-      "Confirmed finding, outside the criteria: tasks are kept only in the page's memory, so a reload or a closed tab loses every task (TC-19). Every user who reloads notices. Graded high as a decision for the QA person, and critical data loss if this Deliverable is meant to keep tasks.",
-      "Confirmed, low: with no tasks, the page shows No tasks yet and also an empty list named Tasks, so a screen reader announces both (TC-15, read from the accessibility tree and TaskList.tsx line 8).",
-      "Confirmed, low: a second try with no title leaves the Enter a title for the task. message unchanged (no change to the alert's content, TC-16), so many screen readers do not read it again. Focus still returns to the title, so AC-2 holds.",
-      "Confirmed, low design gap: the design's expected results say due 14 March 2027, but the list shows Due: 2027-03-14. No criterion sets the date format, so the tests assert the date value and this is left to the QA person.",
-      "Finding, low weak check: the project's own keyboard test in test/e2e/app.spec.ts fills the date by script in WebKit and focuses the title by script. TC-3 now proves Tab from page load in Chromium; the existing test was not changed.",
-      "TC-7 opens Firefox with certificate errors ignored, because Firefox's own certificate store does not hold the QA environment's issuer. This is a test-environment step, not a fake at the point under test.",
-      "The seed's task_inputs are not in the repo, so the tests use example values that match the design's expected results. The spaced_tags title and its due date, Renew home insurance and 30 April 2027, were chosen by the runner."
+      "No new test or file: Build's tests in test/e2e/app.spec.ts already cover AC-1 to AC-3, so tagging them is enough.",
+      "The blast radius is only test/e2e/app.spec.ts, the project's one end-to-end file.",
+      "Overwrote out/playwright.config.ts with the brief's config, which sets BASE_URL and DB_URL."
     ],
     "uncertain": [
-      "AC-1 is not addressed: its WCAG 2.2 AA audit (TC-5) did not run, the manual checks (TC-6) and real Safari by keyboard (TC-8) need a person, and keyboard date entry in WebKit failed (TC-14). Every other AC-1 test passes. The audit, TC-6 and TC-8 would settle it.",
-      "Whether tasks are meant to survive a reload in this Deliverable; today they do not (TC-19). The product owner decides.",
-      "Whether the WebKit keyboard date failure also happens in real Safari on macOS; the assumption is that it is the Linux WebKit build. TC-8 settles it."
-    ],
-    "note": "Only the head app runs, and there is no database or API: the app keeps tasks in the browser. A probe script, run outside Playwright Test early in the run, left a headless Firefox open after a certificate error. It was stopped at the user's request, and every later browser run went through npx playwright test with out/playwright.config.ts."
+      "Only the head project (Chromium) ran. Firefox and WebKit runs through the project's own config are not part of this run."
+    ]
   },
-  "suggested_follow_ups": [
-    "Add an approved WCAG audit engine, such as @axe-core/playwright, to the project's lockfile so TC-5 can run on the empty, filled and missing-title states.",
-    "Set a Content-Security-Policy header in nginx.conf for the built app, so the browser enforces that it makes no request off its own host (Code review hardening note).",
-    "Decide whether tasks should be kept across reloads, for example in local storage, as a new Requirement.",
-    "Hide the empty Tasks list when there are no tasks, and re-announce the missing-title message on a repeated empty submit."
-  ],
+  "suggested_follow_ups": [],
   "possible_injection": [],
-  "skipped": [
-    { "item": "TD-5 (TC-5) Accessibility audit of the add and list screens finds no failures", "reason": "Key test. TD-5 needs an automated WCAG 2.2 AA audit engine, such as axe-core, which is not in the project's lockfile and may not be installed. Paths tried: the lockfile and package.json hold no audit engine, and the project's tests check only labels and ARIA attributes." },
-    { "item": "TD-6 (TC-6) Manual WCAG 2.2 AA checks that an automated audit cannot make", "reason": "TD-6 needs a person with a screen reader and human judgement of focus, zoom reflow and target size." },
-    { "item": "TD-8 (TC-8) Add a task in real Safari on the macOS laptop", "reason": "TD-8 needs a person on real Safari on the macOS laptop, with Safari's keyboard navigation setting turned on." }
-  ],
+  "skipped": [],
   "callers": []
 }

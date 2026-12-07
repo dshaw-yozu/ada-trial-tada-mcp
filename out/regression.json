@@ -1,0 +1,62 @@
+{
+  "schema": "ada.regression.v1",
+  "decision": "add",
+  "reason": "Build's 6 D-1 end-to-end tests in test/e2e/app.spec.ts cover the key behaviour. They now carry @D-1; no new file is needed.",
+  "tests": [
+    {
+      "path": "test/e2e/app.spec.ts",
+      "title": "AC-1: tasks are added by keyboard alone and listed",
+      "change": "extended",
+      "tags": ["@D-1"],
+      "reason": "Adding a task by keyboard, with due date and tags, is the core flow. Tagged @D-1."
+    },
+    {
+      "path": "test/e2e/app.spec.ts",
+      "title": "AC-1: tasks can be added with the network off",
+      "change": "extended",
+      "tags": ["@D-1"],
+      "reason": "Offline use is a stated requirement. Tagged @D-1."
+    },
+    {
+      "path": "test/e2e/app.spec.ts",
+      "title": "AC-1: the app opens and adds a task with the network already off",
+      "change": "extended",
+      "tags": ["@D-1"],
+      "reason": "Proves the app loads from cached files and adds a task offline. Tagged @D-1."
+    },
+    {
+      "path": "test/e2e/app.spec.ts",
+      "title": "AC-2: the title is marked required before submit",
+      "change": "extended",
+      "tags": ["@D-1"],
+      "reason": "Cheap check that the title field is marked required. Tagged @D-1."
+    },
+    {
+      "path": "test/e2e/app.spec.ts",
+      "title": "AC-2: a task with no title is not added",
+      "change": "extended",
+      "tags": ["@D-1"],
+      "reason": "A blank title adds no task and shows an alert. Tagged @D-1."
+    },
+    {
+      "path": "test/e2e/app.spec.ts",
+      "title": "AC-3: adding and listing a task makes no request to the internet",
+      "change": "extended",
+      "tags": ["@D-1"],
+      "reason": "The app must stay offline-safe: 0 external requests while adding. Tagged @D-1."
+    },
+    {
+      "path": "test/e2e/app.spec.ts",
+      "title": "the app opens on its heading",
+      "change": "kept",
+      "tags": [],
+      "reason": "Existing smoke test; the change keeps the title and heading, so it needs no edit."
+    }
+  ],
+  "blast_radius": [
+    {
+      "path": "test/e2e/app.spec.ts",
+      "reason": "The project's only end-to-end file; it holds every test the change touches."
+    }
+  ]
+}
