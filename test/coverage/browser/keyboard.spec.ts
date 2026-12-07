@@ -1,12 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { attachEvidence, expectTask, inputs, taskRows, watch } from "./helpers";
-
-async function tabTo(page: Page, target: Locator, maxPresses: number) {
-  for (let i = 0; i < maxPresses && !(await target.evaluate((el) => el === document.activeElement)); i++) {
-    await page.keyboard.press("Tab");
-  }
-  await expect(target).toBeFocused();
-}
 
 test("TC-3 Add a task with the keyboard alone", { tag: ["@R-15", "@AC-1"] }, async ({ page }) => {
   const log = watch(page);
@@ -20,12 +13,13 @@ test("TC-3 Add a task with the keyboard alone", { tag: ["@R-15", "@AC-1"] }, asy
 
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Due date")).toBeFocused();
-  // The browser's locale is en-US, so the date field takes month, day and year in that order.
-  await page.keyboard.type("04302027");
+  // The due date is a text field labelled Due date (YYYY-MM-DD), so the date is typed in that form.
+  await page.keyboard.type("2027-04-30");
   await expect(page.getByLabel("Due date")).toHaveValue("2027-04-30");
 
-  // A date field has a stop for each part in some browsers, so tab on until the tags field has focus.
-  await tabTo(page, page.getByRole("textbox", { name: /^Tags/ }), 6);
+  // The due date is one stop, so one Tab reaches the tags field.
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("textbox", { name: /^Tags/ })).toBeFocused();
   await page.keyboard.type(inputs.spacedTags.tags);
 
   await page.keyboard.press("Tab");

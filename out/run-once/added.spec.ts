@@ -18,7 +18,8 @@ test("TC-14 A due date can be typed by keyboard in the Safari engine", {
     await page.keyboard.type(inputs.fullTask.title);
     await page.keyboard.press("Tab");
     await expect(page.getByLabel("Due date")).toBeFocused();
-    await page.keyboard.type("03142027");
+    // The due date is a text field labelled Due date (YYYY-MM-DD), so the date is typed in that form.
+    await page.keyboard.type("2027-03-14");
     await test.info().attach("date field value", { body: JSON.stringify({ value: await page.getByLabel("Due date").inputValue() }), contentType: "application/json" });
     await expect(page.getByLabel("Due date")).toHaveValue("2027-03-14");
     await page.getByRole("textbox", { name: /^Tags/ }).focus();
@@ -27,7 +28,7 @@ test("TC-14 A due date can be typed by keyboard in the Safari engine", {
 
     await expectTask(page, "Send quarterly invoice to Harbour Cafe", "2027-03-14", ["finance", "clients"]);
     await attachEvidence(page, log);
-    test.info().annotations.push({ type: "proof", description: "In WebKit, typing 03142027 in the due date field lists the task Due: 2027-03-14" });
+    test.info().annotations.push({ type: "proof", description: "In WebKit, typing 2027-03-14 in the due date field lists the task Due: 2027-03-14" });
   } finally {
     await browser.close();
   }

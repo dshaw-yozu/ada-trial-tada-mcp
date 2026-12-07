@@ -1,6 +1,6 @@
 {
   "schema": "ada.report.v1",
-  "run_id": "a0d4d655-658e-50f7-92c7-6513d2a2e6f0",
+  "run_id": "ba8d717f-0f22-5c81-9435-80d9f7461510",
   "project_id": "9d01b0b8-3b09-479f-bb80-40f01c0c07da",
   "deliverable": {
     "id": "17aaef14-0e03-453a-bbc1-56cc52adb20f",
@@ -9,40 +9,79 @@
   },
   "stage": "test_run",
   "outcome": "completed",
-  "plan": "Choose which D-1 end-to-end tests earn a lasting place, tag them @D-1 in the project's own test file, name the blast radius, and run each file whole on the changed app.",
+  "plan": "Rerun after Build's fix: run the project's e2e and unit tests of the changed area, then rerun every earlier test file (coverage TC-1, TC-3, TC-5, TC-7, TC-11; run-once TC-2 to TC-19) whole on the head at b354940, adding no check, say whether TD-14 is fixed, play the walkthrough once and report.",
   "acceptance_criteria": [
-    { "id": "AC-1", "status": "traced", "tests": ["test/e2e/app.spec.ts: AC-1 tests"] },
-    { "id": "AC-2", "status": "met", "tests": ["test/e2e/app.spec.ts: AC-2: a task with no title is not added"] },
-    { "id": "AC-3", "status": "met", "tests": ["test/e2e/app.spec.ts: AC-3: adding and listing a task makes no request to the internet"] }
+    { "id": "AC-1", "status": "not_addressed", "tests": ["TC-1", "TC-2", "TC-3", "TC-4", "TC-7", "TC-12", "TC-14", "TC-5 skipped", "TC-6 skipped", "TC-8 skipped"] },
+    { "id": "AC-2", "status": "met", "tests": ["TC-9", "TC-10", "TC-13"] },
+    { "id": "AC-3", "status": "met", "tests": ["TC-11"] }
   ],
   "comments_addressed": [],
   "commands": [
-    { "command": "npm ci", "exit": 0, "when": "before_change" },
-    { "command": "npx playwright install chromium", "exit": 0, "when": "before_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts test/e2e/app.spec.ts --project=head", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts test/e2e/app.spec.ts --project=head", "exit": 0, "when": "after_change" },
-    { "command": "ada send out/playwright-report.json", "exit": 0, "when": "after_change" },
-    { "command": "ada send out/regression.json", "exit": 0, "when": "after_change" }
+    { "command": "curl -sS -o /tmp/qa_index.html -w '%{http_code}' $HEAD_URL/ (ad hoc: 200, the Ta-Da Task List page)", "exit": 0, "when": "after_change" },
+    { "command": "curl the deployed bundle and grep it (ad hoc: the due date is a text input labelled Due date (YYYY-MM-DD) with the message Enter the due date as YYYY-MM-DD, for example 2027-03-14.)", "exit": 0, "when": "after_change" },
+    { "command": "npm ci", "exit": 0, "when": "after_change" },
+    { "command": "npx playwright install chromium", "exit": 0, "when": "after_change" },
+    { "command": "npx playwright install webkit firefox", "exit": 0, "when": "after_change" },
+    { "command": "npx playwright test --config=out/playwright.config.ts test/e2e/app.spec.ts --project=head", "exit": 1, "when": "after_change" },
+    { "command": "npx vitest run src/tasks.test.ts src/components src/App.test.tsx", "exit": 0, "when": "after_change" },
+    { "command": "npx playwright test --config=out/playwright.config.ts test/coverage/browser/add-task.spec.ts --project=head", "exit": 0, "when": "after_change" },
+    { "command": "npx playwright test --config=out/playwright.config.ts test/coverage/browser/browsers.spec.ts --project=head", "exit": 0, "when": "after_change" },
+    { "command": "npx playwright test --config=out/playwright.config.ts test/coverage/browser/keyboard.spec.ts --project=head", "exit": 0, "when": "after_change" },
+    { "command": "npx playwright test --config=out/playwright.config.ts test/coverage/browser/network.spec.ts --project=head", "exit": 0, "when": "after_change" },
+    { "command": "npx playwright test --config=out/playwright.config.ts test/coverage/browser/a11y-audit.spec.ts --project=head", "exit": 0, "when": "after_change" },
+    { "command": "npx playwright test --config=out/playwright.config.ts out/run-once/designed.spec.ts --project=head", "exit": 0, "when": "after_change" },
+    { "command": "npx playwright test --config=out/playwright.config.ts out/run-once/added.spec.ts --project=head", "exit": 0, "when": "after_change" },
+    { "command": "npx playwright test --config=out/playwright.config.ts out/run-once/walkthrough/d-1.spec.ts --project=head", "exit": 0, "when": "after_change" }
   ],
-  "files_changed": ["out/playwright.config.ts", "test/e2e/app.spec.ts", "out/regression.json", "out/report.json"],
-  "diff_lines": 12,
+  "files_changed": [
+    "out/playwright.config.ts",
+    "test/coverage/browser/keyboard.spec.ts",
+    "out/run-once/added.spec.ts",
+    "out/report.json"
+  ],
+  "diff_lines": 30,
   "handoff": {
     "done": [
-      "Tagged the 6 AC tests in test/e2e/app.spec.ts with @D-1; the heading smoke test is kept unchanged.",
-      "Ran test/e2e/app.spec.ts twice through the config: 7 of 7 pass each time. Sent the report and out/regression.json."
+      "Wrote the brief's config to out/playwright.config.ts exactly, replacing a copy that also set BASE_URL and DB_URL.",
+      "Ran Build's test/e2e/app.spec.ts: 6 pass; AC-1: tasks are added by keyboard alone and listed fails twice, because it types 12312026 into the due date, which is now a text field that asks for YYYY-MM-DD. Report sent.",
+      "Unit tests of the changed area: 4 files, 20 of 20 pass.",
+      "Reran every earlier test file whole on the head, each report sent: TC-1, TC-2, TC-3, TC-4, TC-7, TC-9, TC-10, TC-11, TC-12, TC-13, TC-14, TC-15, TC-16, TC-17, TC-18 and TC-19 pass; TC-5, TC-6 and TC-8 are skipped with their reasons.",
+      "TD-14 (TC-14) A due date can be typed by keyboard in the Safari engine: fixed. It passed in this run on b354940 in WebKit, the field holding 2027-03-14 and the task listed Due: 2027-03-14.",
+      "Played the walkthrough D-1 once on the head (AC-2 TC-9, AC-1 TC-1, AC-3 TC-11 marks) and sent its report and video."
     ],
-    "remaining": ["The QA person reviews the run at the Test run gate."],
+    "remaining": [
+      "A person carries out and records the WCAG 2.2 AA audit (TD-5, TD-6) and the real Safari keyboard check (TD-8) before AC-1 can be called met.",
+      "The QA person reviews the run at the Test run gate."
+    ],
     "decisions": [
-      "No new test or file: Build's tests in test/e2e/app.spec.ts already cover AC-1 to AC-3, so tagging them is enough.",
-      "The blast radius is only test/e2e/app.spec.ts, the project's one end-to-end file.",
-      "Overwrote out/playwright.config.ts with the brief's config, which sets BASE_URL and DB_URL."
+      "Low, confirmed, existing test needing an update: Build's e2e test AC-1: tasks are added by keyboard alone and listed fails twice because it types the due date as 12312026; the page shows Enter the due date as YYYY-MM-DD, for example 2027-03-14. This is the intended change to a text date field, not an app defect. It also still focuses the title with a programmatic call and tabs up to six times, as Code review found. Left unchanged for Build.",
+      "TC-3 and TC-14 typed the due date as US-order digits for the old date picker. The field is now text labelled Due date (YYYY-MM-DD), so both now type 2027-04-30 and 2027-03-14 by keyboard; the expected values are unchanged, and each test says so in a comment.",
+      "TC-3 now presses Tab once from the due date and asserts the tags field has focus, in place of a loop of up to six presses, which is stronger evidence of the keyboard path Code review asked for.",
+      "Installed WebKit and Firefox with Playwright as well as Chromium, without system packages, because TC-7 and TC-14 launch those engines; both launched.",
+      "AC-1 is not_addressed, not met: its designed tests that ran all pass, but the audit TC-5 and the manual checks TC-6 and TC-8 did not run.",
+      "Low, confirmed, behaviour no criterion covers: TC-19 shows tasks are lost on a page reload. For the product owner to rule on."
     ],
     "uncertain": [
-      "Only the head project (Chromium) ran. Firefox and WebKit runs through the project's own config are not part of this run."
-    ]
+      "High, for the QA person: AC-1 requires that a WCAG 2.2 AA audit finds no failures. No audit engine such as axe-core is in the lockfile, so TC-5 is skipped, and TC-6 needs a person with a screen reader. Code review's points for that audit: the due date error alert is inserted already filled, which VoiceOver in Safari may not announce, and a successful add is not announced (SC 4.1.3).",
+      "AC-1 names current Safari on macOS; TC-7 and TC-14 ran Playwright's WebKit build on Linux, not real Safari, so TC-8 stays a manual check on the macOS laptop.",
+      "The work folder's source under src still has a date picker and is older than the deployed build at b354940, so the unit tests ran on older source than the app under test. The Playwright tests ran on the deployed build. Rerunning the unit tests at b354940 would settle it.",
+      "Code review's finding that an empty title with an invalid due date shows only the due date message was not checked: a rerun may add no check. The deployed bundle's code suggests it is so.",
+      "No run id was given in the brief or the environment, so run_id holds the brief's id."
+    ],
+    "note": "Rerun after Build's fix. TD-14 is fixed: TC-14 passed on b354940. Every rerun test that ran passes. AC-2 and AC-3 are met; AC-1 waits on the accessibility audit and the real Safari check, which need a person."
   },
-  "suggested_follow_ups": [],
+  "suggested_follow_ups": [
+    "Update Build's e2e test AC-1: tasks are added by keyboard alone and listed to type the due date as YYYY-MM-DD, reach the title by Tab from page load and press Tab once to reach the tags field.",
+    "Add an accessibility audit engine such as axe-core to the project's dev dependencies so the WCAG audit of TD-5 can run automatically.",
+    "Set a Content-Security-Policy in nginx.conf so no later change can reach the internet, as Code review suggested.",
+    "Add src/tasks.ts to the task plan's paths, as Code review found."
+  ],
   "possible_injection": [],
-  "skipped": [],
+  "skipped": [
+    { "item": "TD-5 (TC-5) Accessibility audit of the add and list screens finds no failures", "reason": "No WCAG 2.2 AA audit engine such as axe-core is in the project's lockfile, and the run may install no package outside it." },
+    { "item": "TD-6 (TC-6) Manual WCAG 2.2 AA checks that an automated audit cannot make", "reason": "Needs a person with a screen reader and human judgement of focus, zoom reflow and target size." },
+    { "item": "TD-8 (TC-8) Add a task in real Safari on the macOS laptop", "reason": "Needs a person on real Safari on the macOS laptop with Safari's keyboard navigation setting on." },
+    { "item": "Checks added for this version", "reason": "A rerun after Build's fix adds no check, so Code review's due-date-plus-empty-title and alert-announcement points were not given new tests." }
+  ],
   "callers": []
 }
