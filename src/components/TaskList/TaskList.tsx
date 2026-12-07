@@ -1,4 +1,4 @@
-import type { Task } from "./tasks";
+import type { Task } from "../../tasks";
 
 export function TaskList({ tasks }: { tasks: Task[] }) {
   return (

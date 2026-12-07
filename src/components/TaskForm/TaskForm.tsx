@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import { parseTags, type NewTask } from "./tasks";
+import { parseTags, type NewTask } from "../../tasks";
 
 export function TaskForm({ onAdd }: { onAdd: (task: NewTask) => boolean }) {
   const [title, setTitle] = useState("");

@@ -1,4 +1,4 @@
-# Starter app
+# Ta-Da Task List
 
 A one-page React app in TypeScript, built with Vite, with unit tests in Vitest and browser tests in Playwright.
 
@@ -21,7 +21,7 @@ npx playwright install chromium firefox webkit
 npm run test:browser
 ```
 
-- Unit tests live in `test/unit/`, and browser tests in `test/e2e/`.
+- Unit tests live beside the file they test, under `src/`, with shared set-up in `test/setup.ts`, and browser tests in `test/e2e/`.
 - `test/coverage/` holds the tests Ada's QA runner keeps. `npm run test:browser` doesn't run them: they run against Ada's QA environment.
 
 ## How Ada runs it

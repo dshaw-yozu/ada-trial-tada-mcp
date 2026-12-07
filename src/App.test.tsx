@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
-import { App } from "../../src/App";
+import { App } from "./App";
 
 function fill(label: string | RegExp, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -9,7 +9,7 @@ function fill(label: string | RegExp, value: string) {
 test("the app shows its name as the page's heading", () => {
   render(<App />);
 
-  expect(screen.getByRole("heading", { level: 1, name: "Starter app" })).toBeDefined();
+  expect(screen.getByRole("heading", { level: 1, name: "Ta-Da Task List" })).toBeDefined();
 });
 
 test("AC-1: a task with a title alone is added with the form's submit and listed", () => {

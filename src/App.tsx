@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { TaskForm } from "./TaskForm";
-import { TaskList } from "./TaskList";
+import { TaskForm } from "./components/TaskForm/TaskForm";
+import { TaskList } from "./components/TaskList/TaskList";
 import { addTask, type NewTask, type Task } from "./tasks";
 
 export function App() {
@@ -15,7 +15,7 @@ export function App() {
 
   return (
     <main>
-      <h1>Starter app</h1>
+      <h1>Ta-Da Task List</h1>
       <TaskForm onAdd={add} />
       <TaskList tasks={tasks} />
     </main>

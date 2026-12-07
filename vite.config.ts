@@ -5,12 +5,12 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: "jsdom",
-    include: ["test/unit/**/*.{test,spec}.{ts,tsx}"],
-    setupFiles: ["test/unit/setup.ts"],
+    include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    setupFiles: ["test/setup.ts"],
     coverage: {
       provider: "v8",
       include: ["src/**"],
-      exclude: ["src/main.tsx"],
+      exclude: ["src/main.tsx", "src/**/*.test.{ts,tsx}"],
       reporter: ["text", "lcov"],
     },
   },

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { addTask, parseTags } from "../../src/tasks";
+import { addTask, parseTags } from "./tasks";
 
 test("parseTags splits on commas, trims and drops empties and duplicates", () => {
   expect(parseTags(" home, work ,,home")).toEqual(["home", "work"]);
